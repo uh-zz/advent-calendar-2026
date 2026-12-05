@@ -52,8 +52,6 @@ npm run bench
 | `/api/ts/primes?n=2000000` | 84 | 369.80 | 680.52 | 15.30 |
 | `/api/go/primes?n=2000000` | 282 | 102.87 | 442.63 | 8.17 |
 
-Go 1.24.7 でビルドした場合、`/api/go/aggregate` は 73 req/s・32.38 ms/req でした。Go のバージョンで結果が大きく変わります。
-
 CPU はサーバーのプロセスツリー全体（Node.js と Go の実行ファイル）の合計で、ウォームアップ分も含む参考値です。
 
 ## `--experimental-new-server` について
