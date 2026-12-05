@@ -56,4 +56,34 @@ CPU はサーバーのプロセスツリー全体（Node.js と Go の実行フ�
 
 ## `--experimental-new-server` について
 
-Next.js 16.5.0 の npm パッケージには、Go 製の新しい `next start` サーバー（Switchyard）のバイナリが含まれていません。`next start --experimental-new-server` を実行すると、バイナリがないというエラーで終了します。試すには Next.js のリポジトリからビルドして、環境変数 `__NEXT_EXPERIMENTAL_SWITCHYARD_BINARY` でパスを指定する必要があります。
+Next.js 16.5.0 の npm パッケージには、Go 製の新しい `next start` サーバー（Switchyard）のバイナリが含まれていません。`next start --experimental-new-server` を実行すると、バイナリがないというエラーで終了します。
+
+試すには、Next.js のリポジトリからバイナリをビルドして、環境変数でパスを指定します。macOS と Linux が対象で、Windows は未対応です。
+
+```bash
+# 1. 新サーバーのソースを取得してビルド（Go 1.24 以上が必要）
+git clone --depth 1 --branch v16.5.0 --filter=blob:none --sparse https://github.com/vercel/next.js
+cd next.js
+git sparse-checkout set packages/next/src/server/switchyard
+cd packages/next/src/server/switchyard
+go build -o ~/switchyard .
+```
+
+```bash
+# 2. このリポジトリで、バイナリを指定して起動
+export __NEXT_EXPERIMENTAL_SWITCHYARD_BINARY=~/switchyard
+npm run build
+npm run start:new
+```
+
+ベンチマークも同じ環境変数を設定したうえで、`SERVER_FLAGS` を渡すと新サーバーで計測できます。`SERVER_FLAGS` なしの結果と見比べてください。
+
+```bash
+SERVER_FLAGS=--experimental-new-server npm run bench
+```
+
+注意点:
+
+- Linux amd64 でバイナリのビルドが通ることは確認済みですが、新サーバーでの起動と計測は未確認です。
+- CPU の列は、起動した Node.js プロセスとその直接の子プロセスから集計しています。新サーバーではプロセス構成が変わるため、正しく取れない可能性があります。req/s とレイテンシの列は影響を受けません。
+- CPU の集計は `/proc` を読むので、macOS では CPU の列が 0 になります。
