@@ -1,0 +1,26 @@
+{
+  "name": "advent-calendar-2026",
+  "version": "1.0.0",
+  "description": "Next.js 16.5 の route.go と route.ts を比較する検証アプリ",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "start:new": "next start --experimental-new-server",
+    "bench": "bash scripts/bench.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}
