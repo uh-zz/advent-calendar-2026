@@ -41,7 +41,7 @@ npm run bench
 
 ### 計測結果の例
 
-Apple Silicon の Mac 上の Linux arm64 コンテナ（apple/container、4 CPU）/ Go 1.27.4、同時接続 32、15 秒間。負荷生成ツールも同じコンテナで動かしているので、絶対値ではなく相対比較として見てください。
+Apple Silicon の Mac 上の Linux arm64 コンテナ（apple/container、4 CPU）/ Node.js 26.13.0 / Go 1.27.4、同時接続 32、15 秒間。負荷生成ツールも同じコンテナで動かしているので、絶対値ではなく相対比較として見てください。
 
 通常の `next start`:
 
