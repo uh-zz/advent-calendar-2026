@@ -6,6 +6,7 @@
 # 環境変数:
 #   PORT (3000) / CONCURRENCY (32) / DURATION (15s) / N (20000) / PRIMES_N (2000000)
 #   SERVER_FLAGS  next start に渡す追加フラグ（例: --experimental-new-server）
+#   ROUTES        計測するルートを空白区切りで指定（既定は全ルート）
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -45,7 +46,9 @@ cpu_seconds() {
 }
 
 printf '%-28s %10s %10s %10s %12s %14s\n' route req/s p50_ms p99_ms cpu_s cpu_ms/req
-for path in "ts/hello" "go/hello" "ts/aggregate?n=$N" "go/aggregate?n=$N" "ts/primes?n=$PRIMES_N" "go/primes?n=$PRIMES_N"; do
+# ROUTES で計測対象を絞れる（例: ROUTES="ts/aggregate?n=20000 go/aggregate?n=20000"）
+ROUTES="${ROUTES:-ts/hello go/hello ts/aggregate?n=$N go/aggregate?n=$N ts/primes?n=$PRIMES_N go/primes?n=$PRIMES_N}"
+for path in $ROUTES; do
   before=$(cpu_seconds)
   json=$(bench/results/bench -url "$BASE/api/$path" -c "$CONCURRENCY" -d "$DURATION" -json)
   after=$(cpu_seconds)
