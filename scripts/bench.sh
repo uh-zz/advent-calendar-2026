@@ -18,6 +18,15 @@ PRIMES_N="${PRIMES_N:-2000000}"
 SERVER_FLAGS="${SERVER_FLAGS:-}"
 BASE="http://localhost:${PORT}"
 
+mkdir -p bench/results
+
+# 別のサーバーが同じポートで動いていると、そちらを計測してしまうので先に確認する
+if curl -s -o /dev/null -m 2 "$BASE/"; then
+  echo "ポート $PORT はすでに使われています。動いているサーバーを止めてから実行してください。" >&2
+  echo "  例: pkill -f 'next dev'; pkill -f 'next start'; pkill -f next-server" >&2
+  exit 1
+fi
+
 go build -o bench/results/bench ./bench
 
 # shellcheck disable=SC2086
@@ -30,6 +39,11 @@ for _ in $(seq 1 50); do
   sleep 0.2
 done
 curl -sf -o /dev/null "$BASE/api/go/hello" # Go プロセスを起動しておく
+
+if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+  echo "サーバーの起動に失敗しました。bench/results/server.log を確認してください。" >&2
+  exit 1
+fi
 
 # サーバーのプロセスツリー全体（Node.js + Go 実行ファイル）の累積 CPU 時間を秒で返す
 cpu_seconds() {
