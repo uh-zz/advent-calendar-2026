@@ -100,3 +100,23 @@ SERVER_FLAGS=--experimental-new-server npm run bench
 - Linux arm64 のコンテナで、ビルド・起動・計測ができることを確認しています。
 - CPU の列は、起動した Node.js プロセスとその直接の子プロセスから集計しています。新サーバーではプロセス構成が変わるため、正しく取れない可能性があります。req/s とレイテンシの列は影響を受けません。
 - CPU の集計は `/proc` を読むので、macOS では CPU の列が 0 になります。
+
+### 直接処理できない場合を計測する
+
+Go 製のサーバーが Go のルートを直接処理するのは、`proxy.ts` や `redirects` などを使っていないアプリだけです。条件を満たさない状態は、何もしない `proxy.ts` を置くと再現できます。
+
+```bash
+cp examples/proxy.ts proxy.ts
+npm run build
+
+# 通常のサーバー
+ROUTES="ts/hello go/hello" npm run bench
+
+# Go 製のサーバー（DEBUG を付けると、直接処理しない理由がログに出る）
+DEBUG=next:switchyard ROUTES="ts/hello go/hello" SERVER_FLAGS=--experimental-new-server npm run bench
+grep 'route table' bench/results/server.log
+
+# 元に戻す
+rm proxy.ts
+npm run build
+```
